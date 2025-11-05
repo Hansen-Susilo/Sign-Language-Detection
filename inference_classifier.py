@@ -30,28 +30,28 @@ labels_dict = {
 max_len = 84  # Adjust if necessary based on how your model was trained
 
 while True:
-    data_aux = []
-    x_ = []
-    y_ = []
-
     ret, frame = cap.read()
     if not ret:
         break
 
     H, W, _ = frame.shape
     frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-
     results = hands.process(frame_rgb)
 
     if results.multi_hand_landmarks:
         for hand_landmarks in results.multi_hand_landmarks:
+            data_aux = []
+            x_ = []
+            y_ = []
+
             # Draw landmarks on the frame
             mp_drawing.draw_landmarks(
                 frame,  # Image to draw on
                 hand_landmarks,  # Hand landmarks
                 mp_hands.HAND_CONNECTIONS,  # Hand connections
                 mp_drawing_styles.get_default_hand_landmarks_style(),
-                mp_drawing_styles.get_default_hand_connections_style())
+                mp_drawing_styles.get_default_hand_connections_style()
+            )
 
             # Collect the x and y coordinates of the hand landmarks
             for i in range(len(hand_landmarks.landmark)):
@@ -67,25 +67,25 @@ while True:
                 data_aux.append(x - min(x_))  # Normalizing x-coordinates
                 data_aux.append(y - min(y_))  # Normalizing y-coordinates
 
-        # Pad the data if necessary to match the trained model's input size
-        # Padding with zeros to ensure all sequences have the same length
-        while len(data_aux) < max_len:
-            data_aux.append(0)  # Pad with zeros
+            # Pad the data if necessary to match the trained model's input size
+            # Padding with zeros to ensure all sequences have the same length
+            while len(data_aux) < max_len:
+                data_aux.append(0)  # Pad with zeros
 
-        # Make a prediction using the model
-        prediction = model.predict([np.asarray(data_aux)])
+            # Make a prediction using the model
+            prediction = model.predict([np.asarray(data_aux)])
 
-        # Get the predicted character from the labels dictionary
-        predicted_character = labels_dict[int(prediction[0])]
+            # Get the predicted character from the labels dictionary
+            predicted_character = labels_dict[int(prediction[0])]
 
-        # Draw a bounding box around the hand and display the predicted character
-        x1 = int(min(x_) * W) - 10
-        y1 = int(min(y_) * H) - 10
-        x2 = int(max(x_) * W) + 10
-        y2 = int(max(y_) * H) + 10
+            # Draw a bounding box around the hand and display the predicted character
+            x1 = int(min(x_) * W) - 10
+            y1 = int(min(y_) * H) - 10
+            x2 = int(max(x_) * W) + 10
+            y2 = int(max(y_) * H) + 10
 
-        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 0), 4)
-        cv2.putText(frame, predicted_character, (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 1.3, (0, 0, 0), 3, cv2.LINE_AA)
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 0), 4)
+            cv2.putText(frame, predicted_character, (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 1.3, (0, 0, 0), 3, cv2.LINE_AA)
 
     # Display the result frame
     cv2.imshow('frame', frame)
